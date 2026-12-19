@@ -12,6 +12,7 @@ import { emptyFilters } from "../types/domain";
 import { formatSentDate } from "../utils/date";
 import type { Payslip } from "../types/domain";
 import { Body, Muted } from "../config/typography";
+import { useRestrictedAccount } from "../hooks/useRestrictedAccount";
 
 interface StaffDocumentEntry {
   fileName: string;
@@ -21,6 +22,7 @@ interface StaffDocumentEntry {
 }
 
 export const Dashboard = () => {
+  const { isRestricted, showRestricted } = useRestrictedAccount();
   useEffect(() => {
     document.title = "Dashboard";
   }, []);
@@ -100,6 +102,10 @@ export const Dashboard = () => {
                       <Button
                         type="button"
                         onClick={() => {
+                          if (isRestricted) {
+                            showRestricted("download");
+                            return;
+                          }
                           window.open(
                             doc.fileUrl,
                             "_blank",

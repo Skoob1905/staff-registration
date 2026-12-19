@@ -9,8 +9,10 @@ import {
   formatTimesheetDate,
   type TimesheetEntry,
 } from "../utils/timesheets";
+import { useRestrictedAccount } from "../hooks/useRestrictedAccount";
 
 export const Timesheets = () => {
+  const { isRestricted, showRestricted } = useRestrictedAccount();
   const { appUser } = useAuth();
   const {
     timesheets,
@@ -85,6 +87,10 @@ export const Timesheets = () => {
               <Button
                 type="button"
                 onClick={() => {
+                  if (isRestricted) {
+                    showRestricted("download");
+                    return;
+                  }
                   window.open(entry.fileUrl, "_blank", "noopener,noreferrer");
                   markDownloaded("timesheets", appUser?.agencyId ?? "", [
                     entry.fileName,

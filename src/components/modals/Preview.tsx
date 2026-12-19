@@ -18,6 +18,7 @@ import { uploadPayslip } from "../../services/payslipService";
 import { functions } from "../../services/firebase";
 import type { BulkStaff } from "../../types/domain";
 import { H1 } from "../../config/typography";
+import { useRestrictedAccount } from "../../hooks/useRestrictedAccount";
 
 interface PreviewModalProps {
   open: boolean;
@@ -34,6 +35,7 @@ export const PreviewModal = ({
 }: PreviewModalProps) => {
   const { appUser } = useAuth();
   const { toast } = useToast();
+  const { isRestricted, showRestricted } = useRestrictedAccount();
   const isAdmin = appUser?.role === "admin" || appUser?.role === "super";
   const isContract = mode === "contract";
   const isDocument = mode === "document";
@@ -121,6 +123,10 @@ export const PreviewModal = ({
   }, [open]);
 
   const handleUpload = async () => {
+    if (isRestricted) {
+      showRestricted("upload");
+      return;
+    }
     if (!canSubmit || uploading || !file) return;
 
     if (isStaffUpload) {

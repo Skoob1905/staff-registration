@@ -1,4 +1,5 @@
 import { Download } from "lucide-react";
+import { useRestrictedAccount } from "../../hooks/useRestrictedAccount";
 
 const sizeMap = {
   xs: "h-3.5 w-3.5",
@@ -27,6 +28,7 @@ export const DownloadButton = ({
   onClick,
   className,
 }: DownloadButtonProps) => {
+  const { isRestricted, showRestricted } = useRestrictedAccount();
   const btnSize = sizeMap[size];
   const iconSize = iconSizeMap[size];
 
@@ -34,7 +36,7 @@ export const DownloadButton = ({
 
   const icon = <Download className={iconSize} />;
 
-  if (href) {
+  if (href && !isRestricted) {
     return (
       <a
         href={href}
@@ -52,7 +54,7 @@ export const DownloadButton = ({
     <button
       type="button"
       aria-label={ariaLabel}
-      onClick={onClick}
+      onClick={isRestricted ? () => showRestricted("download") : onClick}
       className={base}
     >
       {icon}

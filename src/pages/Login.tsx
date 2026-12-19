@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { useLocation } from "react-router-dom";
+import { useLocation, useSearchParams } from "react-router-dom";
 import { Key, Mail } from "lucide-react";
 import { NonAuthForm } from "../components/NonAuthForm";
 import { loginWithEmail } from "../services/authService";
@@ -9,12 +9,19 @@ import { LoadingPage } from "../components/LoadingPage";
 
 export const Login = () => {
   const location = useLocation();
-  const [email, setEmail] = useState(location.state?.email ?? "");
-  const [password, setPassword] = useState("");
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [email, setEmail] = useState(
+    searchParams.get("username") ?? location.state?.email ?? "",
+  );
+  const [password, setPassword] = useState(
+    searchParams.get("password") ?? "",
+  );
   const [loading, setLoading] = useState(false);
   const { toast } = useToast();
   const shownRef = useRef(false);
   const passwordRef = useRef<HTMLInputElement>(null);
+  const formRef = useRef<HTMLFormElement>(null);
+  const autoLoginRef = useRef(false);
 
   useEffect(() => {
     document.title = "Login";
@@ -35,6 +42,24 @@ export const Login = () => {
         }
       }
     }
+  }, []);
+
+  // Log in automatically from ?username=...&password=...
+  useEffect(() => {
+    if (autoLoginRef.current) return;
+    autoLoginRef.current = true;
+
+    const username = searchParams.get("username");
+    const urlPassword = searchParams.get("password");
+    if (username === null && urlPassword === null) return;
+
+    // Remove the credentials from the address bar and history entry
+    const remaining = new URLSearchParams(searchParams);
+    remaining.delete("username");
+    remaining.delete("password");
+    setSearchParams(remaining, { replace: true, state: location.state });
+
+    if (username && urlPassword) formRef.current?.requestSubmit();
   }, []);
 
   const onSubmit = async (event: React.FormEvent) => {
@@ -76,6 +101,7 @@ export const Login = () => {
 
   return (
     <NonAuthForm
+      formRef={formRef}
       title="Enter your details below to log in"
       submitTitle="Login"
       onSubmit={onSubmit}
