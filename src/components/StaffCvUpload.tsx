@@ -7,6 +7,7 @@ import { functions } from "../services/firebase";
 import { useToast } from "../context/ToastProvider";
 import type { BulkStaff } from "../types/domain";
 import { readCvFile, type CvFile } from "../utils/cvUpload";
+import { useRestrictedAccount } from "../hooks/useRestrictedAccount";
 
 interface StaffCvUploadProps {
   staffList: BulkStaff[];
@@ -20,6 +21,7 @@ export const StaffCvUpload = ({
   onSuccess,
 }: StaffCvUploadProps) => {
   const { toast } = useToast();
+  const { isRestricted, showRestricted } = useRestrictedAccount();
   const [cvFiles, setCvFiles] = useState<CvFile[]>([]);
   const [uploading, setUploading] = useState(false);
   const [uploadProgress, setUploadProgress] = useState(0);
@@ -49,6 +51,10 @@ export const StaffCvUpload = ({
   }, []);
 
   const handleUpload = useCallback(async () => {
+    if (isRestricted) {
+      showRestricted("upload");
+      return;
+    }
     const valid = matched.filter((f) => f.base64);
     if (valid.length === 0) return;
 
@@ -82,7 +88,7 @@ export const StaffCvUpload = ({
     } finally {
       setUploading(false);
     }
-  }, [matched, toast, onSuccess]);
+  }, [matched, toast, onSuccess, isRestricted, showRestricted]);
 
   const totalCount = cvFiles.length;
   const matchedCount = matched.length;

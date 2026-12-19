@@ -47,6 +47,9 @@ export const ToastType = {
   EMAILS_QUEUED: "EMAILS_QUEUED",
   DUPLICATE_TIMESHEET: "DUPLICATE_TIMESHEET",
   UPLOAD_FAILED: "UPLOAD_FAILED",
+  UPLOAD_DISABLED: "UPLOAD_DISABLED",
+  DOWNLOAD_DISABLED: "DOWNLOAD_DISABLED",
+  VIEW_ONLY: "VIEW_ONLY",
   PAYSLIP_UPLOAD_START: "PAYSLIP_UPLOAD_START",
   STAFF_UPLOAD_START: "STAFF_UPLOAD_START",
   PAYSLIP_UPLOAD_PROGRESS: "PAYSLIP_UPLOAD_PROGRESS",
@@ -297,6 +300,21 @@ export const toast_mapper = {
     variant: "error",
     replaceToast: true,
   }),
+  [ToastType.UPLOAD_DISABLED]: {
+    title: "Upload Disabled",
+    description: "Uploading is not available on the demo account.",
+    variant: "error",
+  },
+  [ToastType.DOWNLOAD_DISABLED]: {
+    title: "Download Disabled",
+    description: "Downloading is not available on the demo account.",
+    variant: "error",
+  },
+  [ToastType.VIEW_ONLY]: {
+    title: "View Only",
+    description: "The demo account cannot delete or change anything.",
+    variant: "error",
+  },
   [ToastType.PAYSLIP_UPLOAD_START]: (count: number) => ({
     title: "Attempting Upload",
     description: `Attempting to upload ${count} payslip${

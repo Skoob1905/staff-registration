@@ -6,10 +6,12 @@ import { useToast } from "../context/ToastProvider";
 import { sendForgotPassword } from "../services/authService";
 import { getAgencyName } from "../utils/agency";
 import { Caption } from "../config/typography";
+import { useRestrictedAccount } from "../hooks/useRestrictedAccount";
 
 export const ProfileDropdown = () => {
   const { appUser, agency, firebaseUser } = useAuth();
   const { toast } = useToast();
+  const { isRestricted, showRestricted } = useRestrictedAccount();
   const [open, setOpen] = useState(false);
   const [resetLoading, setResetLoading] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
@@ -43,6 +45,10 @@ export const ProfileDropdown = () => {
 
   const onResetPassword = async () => {
     if (!firebaseUser?.email) return;
+    if (isRestricted) {
+      showRestricted("change");
+      return;
+    }
     setResetLoading(true);
     try {
       await sendForgotPassword(firebaseUser.email);

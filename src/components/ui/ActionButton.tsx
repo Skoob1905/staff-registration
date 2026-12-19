@@ -1,4 +1,5 @@
 import { Check, Download, X } from "lucide-react";
+import { useRestrictedAccount } from "../../hooks/useRestrictedAccount";
 
 const cls = (...parts: Array<string | false | null | undefined>) =>
   parts.filter(Boolean).join(" ");
@@ -28,6 +29,7 @@ export const ActionButton = ({
   disabled,
   className,
 }: ActionButtonProps) => {
+  const { isRestricted, showRestricted } = useRestrictedAccount();
   const { btn, icon } = sizeMap[size];
 
   const base = cls(
@@ -51,7 +53,12 @@ export const ActionButton = ({
       <Download className={icon} />
     );
 
-  if (href) {
+  const handleBlocked = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    showRestricted(variant === "download" ? "download" : "change");
+  };
+
+  if (href && !isRestricted) {
     return (
       <a
         href={href}
@@ -70,7 +77,7 @@ export const ActionButton = ({
       type="button"
       aria-label={ariaLabel}
       disabled={disabled}
-      onClick={onClick}
+      onClick={isRestricted ? handleBlocked : onClick}
       className={base}
     >
       {iconEl}

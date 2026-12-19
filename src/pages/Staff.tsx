@@ -37,8 +37,10 @@ import { usePaginatedRecords } from "../hooks/usePaginatedRecords";
 import { toast_mapper, ToastType } from "../config/toast";
 import { Muted } from "../config/typography";
 import type { Agency, BulkStaff } from "../types/domain";
+import { useRestrictedAccount } from "../hooks/useRestrictedAccount";
 
 export const Staff = () => {
+  const { isRestricted, showRestricted } = useRestrictedAccount();
   useEffect(() => {
     document.title = "Staff";
   }, []);
@@ -391,6 +393,10 @@ export const Staff = () => {
                             disabled={assigningStaffId === member.id}
                             value=""
                             onChange={(value, name) => {
+                              if (isRestricted) {
+                                showRestricted("change");
+                                return;
+                              }
                               if (value)
                                 handleAssign(
                                   member.id,

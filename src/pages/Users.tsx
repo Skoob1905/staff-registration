@@ -32,6 +32,7 @@ import {
   buildFacetRequestFields,
 } from "../utils/loginsFilter";
 import { type Agency, type FilterKeyMap } from "../types/domain";
+import { useRestrictedAccount } from "../hooks/useRestrictedAccount";
 
 const STATUS_COLOR: Record<string, string> = {
   awaiting_login: "bg-amber-400",
@@ -40,6 +41,7 @@ const STATUS_COLOR: Record<string, string> = {
 };
 
 export const Users = () => {
+  const { isRestricted, showRestricted } = useRestrictedAccount();
   useEffect(() => {
     document.title = "Users";
   }, []);
@@ -295,7 +297,9 @@ export const Users = () => {
         action={
           <Button
             type="button"
-            onClick={() => setShowModal(true)}
+            onClick={() =>
+              isRestricted ? showRestricted("change") : setShowModal(true)
+            }
             className="inline-flex items-center gap-1"
           >
             <Plus className="h-4 w-4" />

@@ -42,6 +42,7 @@ import { inferAgencyFromFileName } from "../utils/fileUpload/inferAgency";
 import { FileCleaner, type CleanedFile } from "../utils/cleanFile";
 import { useAgencies } from "../hooks/useAgencies";
 import * as XLSX from "xlsx";
+import { useRestrictedAccount } from "../hooks/useRestrictedAccount";
 
 const ALGOLIA_INDEX_PREFIX = import.meta.env.VITE_ALGOLIA_INDEX_PREFIX ?? "";
 const FILE_SIZE_LIMIT = 209715200;
@@ -175,6 +176,7 @@ export const Upload = () => {
 
   const { appUser } = useAuth();
   const { toast, dismissToast } = useToast();
+  const { isRestricted, showRestricted } = useRestrictedAccount();
   const isSuper = appUser?.role === "super";
   const isAdmin = appUser?.role === "admin";
   const types = isSuper ? SUPER_TYPES : isAdmin ? ADMIN_TYPES : CLIENT_TYPES;
@@ -371,6 +373,10 @@ export const Upload = () => {
   );
 
   const handlePayslipUpload = async () => {
+    if (isRestricted) {
+      showRestricted("upload");
+      return;
+    }
     if (uploadingPayslips) return;
 
     const eligible = payslipFiles.filter(
@@ -446,6 +452,10 @@ export const Upload = () => {
   };
 
   const handleStaffUpload = async () => {
+    if (isRestricted) {
+      showRestricted("upload");
+      return;
+    }
     if (!staffFile || !appUser) return;
     if (!activeStaffAssignedToId) return;
 

@@ -27,6 +27,7 @@ interface NonAuthFormProps {
   forgotPasswordLabel?: string;
   footer?: ReactNode;
   minHeight?: number | string;
+  formRef?: React.Ref<HTMLFormElement>;
 }
 
 export const NonAuthForm = ({
@@ -40,6 +41,7 @@ export const NonAuthForm = ({
   forgotPasswordLabel = "Forgot password?",
   footer,
   minHeight = 384,
+  formRef,
 }: NonAuthFormProps) => {
   const [visible, setVisible] = useState<Record<string, boolean>>({});
 
@@ -56,6 +58,7 @@ export const NonAuthForm = ({
   return (
     <div className="flex min-h-dvh w-dvw items-center justify-center px-2 py-2">
       <form
+        ref={formRef}
         onSubmit={onSubmit}
         className="flex w-full max-w-md flex-col justify-between gap-6 rounded-[var(--radius)] animate-border-flow bg-[var(--card)] shadow-[0_12px_28px_rgba(18,50,92,0.10)]"
         style={{

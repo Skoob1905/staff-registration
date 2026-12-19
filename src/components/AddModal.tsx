@@ -20,6 +20,7 @@ import { FileCleaner } from "../utils/cleanFile";
 import { parseImportFile } from "../utils/fileUpload/parseImportFile";
 import { inferAgencyFromFileName } from "../utils/fileUpload/inferAgency";
 import { useAgencies } from "../hooks/useAgencies";
+import { useRestrictedAccount } from "../hooks/useRestrictedAccount";
 
 const ALGOLIA_INDEX_PREFIX = import.meta.env.VITE_ALGOLIA_INDEX_PREFIX ?? "";
 const DEV_FILE_SIZE_LIMIT = 102400;
@@ -69,6 +70,7 @@ export const AddModal = ({
 }: AddModalProps) => {
   const { appUser } = useAuth();
   const { toast } = useToast();
+  const { isRestricted, showRestricted } = useRestrictedAccount();
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [csvData, setCsvData] = useState<{
@@ -216,6 +218,10 @@ export const AddModal = ({
   }, [loading, toast]);
 
   const onUpload = async () => {
+    if (isRestricted) {
+      showRestricted("upload");
+      return;
+    }
     if (!csvData || !appUser) return;
     if (csvType === "staff" && !activeAgencyId) return;
     setLoading(true);
